@@ -1,0 +1,239 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import type { FormAction, FormState } from "@/shared/action";
+import { Icon, type IconName } from "./icons";
+
+/** Sends a form through a server action, including which button was pressed. */
+function submitWith(dispatch: (data: FormData) => void) {
+  return (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const data = new FormData(event.currentTarget, submitter);
+    startTransition(() => dispatch(data));
+  };
+}
+
+export function HeaderSearch() {
+  const search = useSearchParams().get("search") ?? "";
+  return (
+    <form action="/" role="search" className="relative w-full">
+      <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
+      <input
+        // A new key refreshes the text after moving to another search.
+        key={search}
+        className="input mt-0 border-transparent bg-surface pl-12"
+        type="search"
+        name="search"
+        aria-label="Search products or ingredients"
+        placeholder="Search for products or ingredients"
+        defaultValue={search}
+        maxLength={100}
+      />
+    </form>
+  );
+}
+
+type NavItem = { href: string; icon: IconName; label: string; matches?: string[]; count?: number };
+
+function useIsCurrent({ href, matches = [] }: NavItem) {
+  const pathname = usePathname();
+  return pathname === href || matches.some((prefix) => pathname.startsWith(prefix));
+}
+
+/** The tab bar fixed to the bottom of the screen on phones. */
+export function BottomNav({ items }: { items: NavItem[] }) {
+  return (
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <ul className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+        {items.map((item) => <BottomNavLink key={item.href} item={item} />)}
+      </ul>
+    </nav>
+  );
+}
+
+function BottomNavLink({ item }: { item: NavItem }) {
+  const isCurrent = useIsCurrent(item);
+  return (
+    <li>
+      <Link
+        href={item.href}
+        aria-current={isCurrent ? "page" : undefined}
+        className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold text-muted aria-[current]:text-brand"
+      >
+        <span className="relative">
+          <Icon name={item.icon} className="size-6" />
+          {item.count ? (
+            <span className="absolute -top-2 -right-3 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] text-white">
+              {item.count}
+              <span className="sr-only"> items</span>
+            </span>
+          ) : null}
+        </span>
+        {item.label}
+      </Link>
+    </li>
+  );
+}
+
+export function AdminNavLink(item: NavItem) {
+  const isCurrent = useIsCurrent(item);
+  return (
+    <Link
+      href={item.href}
+      aria-current={isCurrent ? "page" : undefined}
+      className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold whitespace-nowrap text-muted transition-colors hover:bg-surface hover:text-ink aria-[current]:bg-brand-soft aria-[current]:text-brand-dark lg:px-4"
+    >
+      <Icon name={item.icon} />
+      {item.label}
+    </Link>
+  );
+}
+
+export function QuantityInput({ max, defaultValue = 1 }: { max: number; defaultValue?: number }) {
+  const [value, setValue] = useState(String(defaultValue));
+  const step = (change: number) => {
+    const current = Number.parseInt(value, 10) || 1;
+    setValue(String(Math.min(max, Math.max(1, current + change))));
+  };
+  const button = "grid size-11 cursor-pointer place-items-center rounded-lg text-brand hover:bg-brand-soft";
+  return (
+    <div className="flex w-fit items-center rounded-xl border border-line bg-white p-0.5">
+      <button type="button" className={button} aria-label="Decrease quantity" onClick={() => step(-1)}><Icon name="minus" /></button>
+      <input
+        className="h-11 w-10 [appearance:textfield] bg-transparent text-center text-lg font-extrabold [&::-webkit-inner-spin-button]:appearance-none"
+        type="number"
+        name="quantity"
+        aria-label="Quantity"
+        min={1}
+        max={max}
+        required
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
+      <button type="button" className={button} aria-label="Increase quantity" onClick={() => step(1)}><Icon name="plus" /></button>
+    </div>
+  );
+}
+
+/** The green − 2 + control in the cart. Each press saves straight away. */
+export function CartStepper({ action, productId, quantity, max, name }: { action: FormAction; productId: string; quantity: number; max: number; name: string }) {
+  const [state, dispatch, pending] = useActionState(action, {});
+  const button = "grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-50";
+  return (
+    <form onSubmit={submitWith(dispatch)} className="space-y-1">
+      <input type="hidden" name="productId" value={productId} />
+      <div className={`flex w-fit items-center rounded-xl bg-brand text-white ${pending ? "opacity-70" : ""}`} aria-busy={pending}>
+        <button type="submit" name="quantity" value={quantity - 1} disabled={pending} className={button} aria-label={quantity === 1 ? `Remove ${name}` : `One less ${name}`}>
+          <Icon name={quantity === 1 ? "trash" : "minus"} className="size-4" />
+        </button>
+        <span className="w-8 text-center font-extrabold" aria-live="polite">{quantity}</span>
+        <button type="submit" name="quantity" value={quantity + 1} disabled={pending || quantity >= max} className={button} aria-label={`One more ${name}`}>
+          <Icon name="plus" className="size-4" />
+        </button>
+      </div>
+      {state.error && <p role="alert" className="text-xs font-bold text-danger">{state.error}</p>}
+    </form>
+  );
+}
+
+/** The ADD button on product cards. */
+export function AddButton({ action, productId, name }: { action: FormAction; productId: string; name: string }) {
+  const [state, dispatch, pending] = useActionState(action, {});
+  const [justAdded, setJustAdded] = useState(false);
+  useEffect(() => {
+    if (!state.success) return;
+    setJustAdded(true);
+    const timer = setTimeout(() => setJustAdded(false), 1800);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  return (
+    <form onSubmit={submitWith(dispatch)} className="w-full">
+      <input type="hidden" name="productId" value={productId} />
+      <input type="hidden" name="quantity" value="1" />
+      <button
+        type="submit"
+        disabled={pending}
+        aria-label={`Add ${name} to cart`}
+        className={`flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-extrabold transition-colors disabled:opacity-60 ${
+          justAdded ? "border-brand bg-brand text-white" : "border-brand bg-brand-soft text-brand hover:bg-brand hover:text-white"
+        }`}
+      >
+        <Icon name={justAdded ? "check" : "plus"} className="size-4" />
+        {justAdded ? "Added" : "ADD"}
+      </button>
+      <p role="status" className="sr-only">{state.success}</p>
+      {state.error && <p role="alert" className="mt-1 text-xs font-bold text-danger">{state.error}</p>}
+    </form>
+  );
+}
+
+export function Gallery({ imageIds, name }: { imageIds: string[]; name: string }) {
+  const [selected, setSelected] = useState(0);
+  const current = imageIds[selected] ?? imageIds[0];
+  if (!current) return <div className="aspect-square rounded-3xl bg-brand-soft" />;
+  return (
+    <div className="space-y-3">
+      <div className="overflow-hidden rounded-3xl border border-line bg-white">
+        <img src={`/api/images/${current}`} alt={name} className="aspect-square w-full object-contain" />
+      </div>
+      {imageIds.length > 1 && (
+        <div className="flex gap-3">
+          {imageIds.map((id, index) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={`Show picture ${index + 1}`}
+              aria-pressed={index === selected}
+              onClick={() => setSelected(index)}
+              className="cursor-pointer overflow-hidden rounded-xl border-2 border-line bg-white aria-pressed:border-brand"
+            >
+              <img src={`/api/images/${id}`} alt="" className="size-18 object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type ImageInputProps = { label: string; name: string; hint: string; required?: boolean; multiple?: boolean };
+
+/** Shows the chosen pictures before they are uploaded. */
+export function ImageInput({ label, hint, ...input }: ImageInputProps) {
+  const [previews, setPreviews] = useState<string[]>([]);
+  const urls = useRef<string[]>([]);
+
+  const replace = (next: string[]) => {
+    for (const url of urls.current) URL.revokeObjectURL(url);
+    urls.current = next;
+    setPreviews(next);
+  };
+  useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+
+  return (
+    <div className="space-y-3">
+      <label className="field">
+        {label}
+        <input
+          className="input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(event) => replace([...(event.target.files ?? [])].map((file) => URL.createObjectURL(file)))}
+          {...input}
+        />
+        <span className="mt-1.5 block text-xs font-medium text-muted">{hint}</span>
+      </label>
+      {previews.length > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {previews.map((url, index) => (
+            <img key={url} src={url} alt={`Chosen picture ${index + 1}`} className="size-28 rounded-xl border border-line bg-white object-contain" />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

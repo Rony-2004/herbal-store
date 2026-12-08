@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "herbal-store",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3001,
+      "url": "http://localhost:3001"
+    },
+    {
+      "name": "herbal-store-local-test",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:local"],
+      "port": 3001,
+      "url": "http://localhost:3001"
+    }
+  ]
+}

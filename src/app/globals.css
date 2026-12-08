@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0c7f3a;
+  --color-brand-dark: #064d22;
+  --color-brand-soft: #e8f6ed;
+  --color-accent: #f26b1d;
+  --color-accent-soft: #fff1e7;
+  --color-surface: #f3f6f4;
+  --color-line: #e3e8e5;
+  --color-ink: #121b16;
+  --color-muted: #5d6b64;
+  --color-danger: #d42a2a;
+  --color-danger-soft: #fdeceb;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --shadow-soft: 0 1px 2px rgb(18 27 22 / 0.04), 0 8px 24px -12px rgb(18 27 22 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(18 27 22 / 0.05), 0 18px 40px -16px rgb(18 27 22 / 0.25);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-extrabold tracking-tight text-ink;
+  }
+  h1 {
+    @apply text-2xl sm:text-3xl;
+  }
+  h2 {
+    @apply text-lg;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6;
+  }
+  .card-link {
+    @apply transition hover:-translate-y-0.5 hover:shadow-lift;
+  }
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-6 py-2.5 text-center font-bold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-outline {
+    @apply border border-line bg-white text-ink hover:border-brand hover:bg-brand-soft hover:text-brand-dark;
+  }
+  .btn-accent {
+    @apply bg-accent text-white hover:bg-orange-700;
+  }
+  .btn-danger {
+    @apply bg-danger hover:bg-red-800;
+  }
+  .btn-sm {
+    @apply min-h-10 rounded-lg px-4 py-1.5 text-sm;
+  }
+  .field {
+    @apply block text-sm font-bold;
+  }
+  .input {
+    @apply mt-1.5 block min-h-12 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-base font-medium placeholder:font-normal placeholder:text-stone-400 focus:border-brand focus:ring-4 focus:ring-brand/10 focus:outline-none;
+  }
+  .input[type="file"] {
+    @apply cursor-pointer border-2 border-dashed bg-surface text-sm file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand file:px-4 file:py-1.5 file:font-bold file:text-white;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply size-5 shrink-0 accent-brand;
+  }
+  .choice {
+    @apply flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-line bg-white p-4 transition-colors hover:border-brand/50 has-checked:border-brand has-checked:bg-brand-soft has-disabled:cursor-not-allowed has-disabled:opacity-55;
+  }
+  .chip {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold whitespace-nowrap transition-colors hover:border-brand hover:text-brand;
+  }
+  .chip[aria-current] {
+    @apply border-brand bg-brand text-white hover:text-white;
+  }
+  .badge {
+    @apply inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap;
+  }
+  .scroll-row {
+    @apply flex overflow-x-auto [scrollbar-width:none];
+  }
+  .icon-tile {
+    @apply grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand;
+  }
+  .link {
+    @apply font-bold text-brand underline-offset-4 hover:underline;
+  }
+}

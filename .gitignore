@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+# Secrets: never commit real env files
+.env
+.env.*
+!.env.example
+.pglite/
