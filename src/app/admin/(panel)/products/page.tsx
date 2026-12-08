@@ -24,19 +24,23 @@ export default async function AdminProductsPage() {
           <p className="text-muted">Add your first product to start selling.</p>
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+        <div className="overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-line">
+          <div aria-hidden="true" className="hidden grid-cols-[auto_1.6fr_auto_1fr] gap-4 border-b border-line bg-surface/70 px-5 py-3 text-xs font-bold tracking-wide text-muted uppercase md:grid">
+            <span className="w-16" /><span>Product</span><span>Price and stock</span><span className="text-right">Status</span>
+          </div>
+        <ul className="divide-y divide-line">
           {products.map((product) => {
             const isExpired = product.expiryDate <= today;
             return (
               <li key={product.id}>
                 <Link href={`/admin/products/${product.id}`} className="grid grid-cols-[auto_1fr] items-center gap-4 p-5 transition-colors hover:bg-surface md:grid-cols-[auto_1.6fr_auto_1fr]">
-                  <StoredImage id={product.imageId} alt="" className="size-16 rounded-xl object-cover" />
+                  <StoredImage id={product.imageId} alt="" className="size-16 rounded-2xl object-cover ring-1 ring-line" />
                   <span className="min-w-0 wrap-anywhere">
                     <span className="block font-bold">{product.name}</span>
                     <span className="text-sm text-muted">{product.category} · Expires {formatDay(product.expiryDate)}</span>
                   </span>
                   <span className="col-start-2 md:col-start-auto">
-                    <span className="block font-bold">{formatPaise(product.pricePaise)}</span>
+                    <span className="block font-display text-lg font-bold">{formatPaise(product.pricePaise)}</span>
                     <span className="text-sm text-muted">{product.stock} in stock</span>
                   </span>
                   <span className="col-start-2 flex flex-wrap gap-2 md:col-start-auto md:justify-end">
@@ -52,6 +56,7 @@ export default async function AdminProductsPage() {
             );
           })}
         </ul>
+        </div>
       )}
     </div>
   );

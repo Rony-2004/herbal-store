@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { ImageInput } from "@/components/client-ui";
-import { Field, StoredImage, TextArea } from "@/components/ui";
+import { FormSection, PrefixField, Switch, TextAreaField, TextField } from "@/components/form-parts";
+import { StoredImage } from "@/components/ui";
 import { MAX_PRODUCT_IMAGES, type Product } from "@/modules/catalog";
 import type { FormAction } from "@/shared/action";
 
@@ -13,77 +14,77 @@ export function ProductForm({ action, product }: Props) {
     <ActionForm
       action={action}
       submitLabel={product ? "Save changes" : "Add product"}
-      className="space-y-6"
-      buttonClassName="btn w-full sm:w-auto"
+      className=""
+      saveBar={{ cancelHref: "/admin/products", note: product ? "Changes show in the shop as soon as you save." : "The product appears in the shop as soon as you add it." }}
     >
-      <section className="card space-y-5">
-        <h2>Basic details</h2>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Name" name="name" defaultValue={product?.name} maxLength={120} required />
-          <Field label="Category" name="category" defaultValue={product?.category} maxLength={60} placeholder="For example: Teas" hint="Use the same spelling for products that belong together." required />
-        </div>
-        <TextArea label="Description" name="description" defaultValue={product?.description} maxLength={4000} required />
-        <label className="choice">
-          <input type="checkbox" name="isVisible" defaultChecked={product?.isVisible ?? true} />
-          <span>
-            <span className="block font-bold">Show in the shop</span>
-            <span className="text-sm text-muted">Turn this off to hide the product from customers.</span>
-          </span>
-        </label>
-      </section>
+      <FormSection title="Basic details" description="What customers see first, in the product list and at the top of the product page.">
+        <TextField label="Name" name="name" defaultValue={product?.name} maxLength={120} placeholder="For example: Ashwagandha powder 100 g" required />
+        <TextField
+          label="Category"
+          name="category"
+          defaultValue={product?.category}
+          maxLength={60}
+          placeholder="For example: Powders"
+          hint="Use the same spelling for products that belong together, so they group into one category."
+          required
+        />
+        <TextAreaField label="Description" name="description" defaultValue={product?.description} maxLength={4000} placeholder="What it is and what it is for." required />
+        <Switch name="isVisible" defaultChecked={product?.isVisible ?? true} label="Show in the shop" description="Turn this off to hide the product from customers." />
+      </FormSection>
 
-      <section className="card space-y-5">
-        <h2>Pictures</h2>
-        {product && (
-          <fieldset>
-            <legend className="field mb-2">Current pictures</legend>
-            <div className="flex flex-wrap gap-4">
+      <FormSection title="Pictures" description={`Up to ${MAX_PRODUCT_IMAGES} pictures. The first one is the cover in the product list. Square pictures look best.`}>
+        {product && product.imageIds.length > 0 && (
+          <fieldset className="space-y-3">
+            <legend className="field">Current pictures. Tap a picture to remove it.</legend>
+            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               {product.imageIds.map((imageId, index) => (
-                <label key={imageId} className="space-y-2 text-sm">
-                  <StoredImage id={imageId} alt={`Picture ${index + 1}`} className="size-32 rounded-xl border border-line object-cover" />
-                  <span className="flex items-center gap-2">
-                    <input type="checkbox" name="removeImageIds" value={imageId} /> Remove
-                  </span>
-                </label>
+                <li key={imageId}>
+                  <label className="group relative block cursor-pointer overflow-hidden rounded-2xl ring-1 ring-line has-checked:ring-2 has-checked:ring-danger">
+                    <input type="checkbox" name="removeImageIds" value={imageId} className="peer sr-only" aria-label={`Remove picture ${index + 1}`} />
+                    <StoredImage id={imageId} alt={`Picture ${index + 1}`} className="aspect-square w-full object-cover transition peer-checked:opacity-40 peer-checked:grayscale" />
+                    {index === 0 && (
+                      <span className="absolute top-2 left-2 rounded-full bg-lime px-2 py-0.5 text-[11px] font-extrabold text-brand-dark peer-checked:hidden">Cover</span>
+                    )}
+                    <span className="absolute inset-x-2 bottom-2 hidden rounded-full bg-danger py-1 text-center text-xs font-bold text-white peer-checked:block">Will be removed</span>
+                  </label>
+                </li>
               ))}
-            </div>
+            </ul>
           </fieldset>
         )}
         <ImageInput
-          label={product ? "Add pictures" : "Choose pictures"}
+          label={product ? "Add more pictures" : "Pictures"}
           name="images"
           multiple
           required={!product}
-          hint={`Up to ${MAX_PRODUCT_IMAGES} in total. JPG, PNG or WebP, up to 5 MB each. The first one is the cover. Square pictures look best.`}
+          showCover={!product}
+          hint="JPG, PNG or WebP, up to 5 MB each"
         />
-      </section>
+      </FormSection>
 
-      <section className="card space-y-5">
-        <h2>Price and stock</h2>
-        <div className="grid gap-5 sm:grid-cols-3">
-          <Field label="MRP (₹)" name="mrpPaise" inputMode="decimal" defaultValue={rupees(product?.mrpPaise)} placeholder="250" required />
-          <Field label="Selling price (₹)" name="pricePaise" inputMode="decimal" defaultValue={rupees(product?.pricePaise)} placeholder="199.50" hint="Cannot be more than the MRP." required />
-          <Field label="Stock" name="stock" type="number" min={0} max={999999} defaultValue={product?.stock} required />
-        </div>
-        {product && <input type="hidden" name="originalStock" value={product.stock} />}
-      </section>
-
-      <section className="card space-y-5">
-        <h2>Herbal information</h2>
-        <TextArea label="Ingredients" name="ingredients" defaultValue={product?.ingredients} maxLength={4000} required />
-        <TextArea label="How to use" name="howToUse" defaultValue={product?.howToUse} maxLength={4000} required />
-        <TextArea label="Warnings" name="warnings" defaultValue={product?.warnings} maxLength={4000} required />
-      </section>
-
-      <section className="card space-y-5">
-        <h2>Batch and manufacturer</h2>
+      <FormSection title="Price and stock" description="Customers pay the selling price. The MRP is shown crossed out next to it, with the discount.">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Batch number" name="batchNo" defaultValue={product?.batchNo} maxLength={60} required />
-          <Field label="Expiry date" name="expiryDate" type="date" defaultValue={product?.expiryDate} hint="Sales stop automatically on this date." required />
-          <Field label="Manufacturer" name="manufacturer" defaultValue={product?.manufacturer} maxLength={160} required />
-          <Field label="Manufacturing licence number (optional)" name="licenceNo" defaultValue={product?.licenceNo} maxLength={80} />
+          <PrefixField label="MRP" prefix="₹" name="mrpPaise" inputMode="decimal" defaultValue={rupees(product?.mrpPaise)} placeholder="250.00" required />
+          <PrefixField label="Selling price" prefix="₹" name="pricePaise" inputMode="decimal" defaultValue={rupees(product?.pricePaise)} placeholder="199.50" hint="Cannot be more than the MRP." required />
         </div>
-      </section>
+        <TextField label="Stock" name="stock" type="number" min={0} max={999999} defaultValue={product?.stock} placeholder="0" hint="How many you have now. Orders take stock automatically, and rejected orders put it back." required />
+        {product && <input type="hidden" name="originalStock" value={product.stock} />}
+      </FormSection>
+
+      <FormSection title="Herbal information" description="Copy these exactly from the label. Customers read them before they buy.">
+        <TextAreaField label="Ingredients" name="ingredients" defaultValue={product?.ingredients} maxLength={4000} required />
+        <TextAreaField label="How to use" name="howToUse" defaultValue={product?.howToUse} maxLength={4000} required />
+        <TextAreaField label="Warnings" name="warnings" defaultValue={product?.warnings} maxLength={4000} required />
+      </FormSection>
+
+      <FormSection title="Batch and manufacturer" description="The product stops selling automatically on its expiry date.">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField label="Batch number" name="batchNo" defaultValue={product?.batchNo} maxLength={60} required />
+          <TextField label="Expiry date" name="expiryDate" type="date" defaultValue={product?.expiryDate} required />
+          <TextField label="Manufacturer" name="manufacturer" defaultValue={product?.manufacturer} maxLength={160} required />
+          <TextField label="Manufacturing licence number" optional name="licenceNo" defaultValue={product?.licenceNo} maxLength={80} />
+        </div>
+      </FormSection>
     </ActionForm>
   );
 }

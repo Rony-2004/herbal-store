@@ -84,7 +84,7 @@ export function AdminNavLink(item: NavItem) {
     <Link
       href={item.href}
       aria-current={isCurrent ? "page" : undefined}
-      className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold whitespace-nowrap text-muted transition-colors hover:bg-surface hover:text-ink aria-[current]:bg-brand-soft aria-[current]:text-brand-dark lg:px-4"
+      className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm font-bold whitespace-nowrap text-white/75 transition hover:bg-white/10 hover:text-white aria-[current]:bg-lime aria-[current]:text-brand-dark aria-[current]:shadow-lift lg:px-4"
     >
       <Icon name={item.icon} />
       {item.label}
@@ -207,11 +207,16 @@ export function Gallery({ imageIds, name }: { imageIds: string[]; name: string }
   );
 }
 
-type ImageInputProps = { label: string; name: string; hint: string; required?: boolean; multiple?: boolean };
+type ImageInputProps = { label: string; name: string; hint: string; required?: boolean; multiple?: boolean; showCover?: boolean };
 
-/** Shows the chosen pictures before they are uploaded. */
-export function ImageInput({ label, hint, ...input }: ImageInputProps) {
+/**
+ * A large drop area for pictures. The real file input covers the whole box,
+ * so clicking it or dragging files onto it both work, with no extra code.
+ * Chosen pictures are previewed before they are uploaded.
+ */
+export function ImageInput({ label, hint, showCover = false, ...input }: ImageInputProps) {
   const [previews, setPreviews] = useState<string[]>([]);
+  const [dragging, setDragging] = useState(false);
   const urls = useRef<string[]>([]);
 
   const replace = (next: string[]) => {
@@ -223,23 +228,42 @@ export function ImageInput({ label, hint, ...input }: ImageInputProps) {
 
   return (
     <div className="space-y-3">
-      <label className="field">
-        {label}
+      <span className="field">{label}</span>
+      <label
+        className={`relative flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-6 text-center transition ${
+          dragging ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-brand/50 hover:bg-brand-soft/50"
+        }`}
+      >
+        <span className="grid size-14 place-items-center rounded-2xl bg-white text-brand shadow-soft">
+          <Icon name="plus" className="size-7" />
+        </span>
+        <span>
+          <span className="block font-bold">Click to choose, or drag pictures here</span>
+          <span className="text-sm text-muted">{hint}</span>
+        </span>
         <input
-          className="input"
+          className="absolute inset-0 cursor-pointer opacity-0"
           type="file"
           accept="image/jpeg,image/png,image/webp"
+          aria-label={label}
+          onDragEnter={() => setDragging(true)}
+          onDragLeave={() => setDragging(false)}
+          onDrop={() => setDragging(false)}
           onChange={(event) => replace([...(event.target.files ?? [])].map((file) => URL.createObjectURL(file)))}
           {...input}
         />
-        <span className="mt-1.5 block text-xs font-medium text-muted">{hint}</span>
       </label>
       {previews.length > 0 && (
-        <div className="flex flex-wrap gap-3">
+        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {previews.map((url, index) => (
-            <img key={url} src={url} alt={`Chosen picture ${index + 1}`} className="size-28 rounded-xl border border-line bg-white object-contain" />
+            <li key={url} className="relative overflow-hidden rounded-2xl bg-white ring-1 ring-line">
+              <img src={url} alt={`Chosen picture ${index + 1}`} className="aspect-square w-full object-cover" />
+              {showCover && index === 0 && (
+                <span className="absolute top-2 left-2 rounded-full bg-lime px-2 py-0.5 text-[11px] font-extrabold text-brand-dark">Cover</span>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );
