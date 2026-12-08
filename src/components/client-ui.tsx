@@ -24,7 +24,7 @@ export function HeaderSearch() {
       <input
         // A new key refreshes the text after moving to another search.
         key={search}
-        className="input mt-0 border-transparent bg-surface pl-12"
+        className="input mt-0 rounded-full border-line/80 bg-white/80 pl-12 shadow-none"
         type="search"
         name="search"
         aria-label="Search products or ingredients"
@@ -43,10 +43,10 @@ function useIsCurrent({ href, matches = [] }: NavItem) {
   return pathname === href || matches.some((prefix) => pathname.startsWith(prefix));
 }
 
-/** The tab bar fixed to the bottom of the screen on phones. */
+/** The floating tab bar at the bottom of the screen on phones. */
 export function BottomNav({ items }: { items: NavItem[] }) {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Main" className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-3xl md:hidden">
       <ul className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => <BottomNavLink key={item.href} item={item} />)}
       </ul>
@@ -61,9 +61,9 @@ function BottomNavLink({ item }: { item: NavItem }) {
       <Link
         href={item.href}
         aria-current={isCurrent ? "page" : undefined}
-        className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold text-muted aria-[current]:text-brand"
+        className="group relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold text-muted aria-[current]:text-brand-dark"
       >
-        <span className="relative">
+        <span className="relative rounded-full px-4 py-1 transition-colors group-aria-[current]:bg-lime">
           <Icon name={item.icon} className="size-6" />
           {item.count ? (
             <span className="absolute -top-2 -right-3 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] text-white">
@@ -139,7 +139,7 @@ export function CartStepper({ action, productId, quantity, max, name }: { action
   );
 }
 
-/** The ADD button on product cards. */
+/** The round + button on product cards. It turns into a tick once added. */
 export function AddButton({ action, productId, name }: { action: FormAction; productId: string; name: string }) {
   const [state, dispatch, pending] = useActionState(action, {});
   const [justAdded, setJustAdded] = useState(false);
@@ -151,22 +151,29 @@ export function AddButton({ action, productId, name }: { action: FormAction; pro
   }, [state]);
 
   return (
-    <form onSubmit={submitWith(dispatch)} className="w-full">
+    <form onSubmit={submitWith(dispatch)} className="relative">
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="quantity" value="1" />
       <button
         type="submit"
         disabled={pending}
         aria-label={`Add ${name} to cart`}
-        className={`flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-extrabold transition-colors disabled:opacity-60 ${
-          justAdded ? "border-brand bg-brand text-white" : "border-brand bg-brand-soft text-brand hover:bg-brand hover:text-white"
+        className={`grid size-12 cursor-pointer place-items-center rounded-full shadow-lift transition duration-300 hover:scale-110 active:scale-95 disabled:opacity-60 ${
+          justAdded ? "bg-lime text-brand-dark" : "bg-brand-dark text-white hover:bg-brand"
         }`}
       >
-        <Icon name={justAdded ? "check" : "plus"} className="size-4" />
-        {justAdded ? "Added" : "ADD"}
+        {pending ? (
+          <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        ) : (
+          <Icon name={justAdded ? "check" : "plus"} className="size-6" />
+        )}
       </button>
       <p role="status" className="sr-only">{state.success}</p>
-      {state.error && <p role="alert" className="mt-1 text-xs font-bold text-danger">{state.error}</p>}
+      {state.error && (
+        <p role="alert" className="absolute right-0 bottom-14 w-48 rounded-xl bg-ink px-3 py-2 text-xs font-bold text-white shadow-lift">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }
@@ -177,8 +184,8 @@ export function Gallery({ imageIds, name }: { imageIds: string[]; name: string }
   if (!current) return <div className="aspect-square rounded-3xl bg-brand-soft" />;
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-3xl border border-line bg-white">
-        <img src={`/api/images/${current}`} alt={name} className="aspect-square w-full object-contain" />
+      <div className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-soft via-white to-accent-soft p-3 shadow-soft ring-1 ring-line">
+        <img src={`/api/images/${current}`} alt={name} className="aspect-square w-full rounded-3xl object-contain" />
       </div>
       {imageIds.length > 1 && (
         <div className="flex gap-3">

@@ -56,13 +56,13 @@ export function Price({ pricePaise, mrpPaise, large = false }: PriceValues & { l
   const discount = discountPercent({ pricePaise, mrpPaise });
   return (
     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-      <span className={`font-extrabold ${large ? "text-3xl" : "text-base"}`}>{formatPaise(pricePaise)}</span>
+      <span className={`font-display font-bold ${large ? "text-5xl" : "text-lg"}`}>{formatPaise(pricePaise)}</span>
       {mrpPaise > pricePaise && (
         <>
           <span className={`text-muted ${large ? "text-base" : "text-xs"}`}>
             MRP <s>{formatPaise(mrpPaise)}</s>
           </span>
-          {large && discount > 0 && <span className="text-base font-bold text-brand">{discount}% off</span>}
+          {large && discount > 0 && <span className="rounded-full bg-lime px-3 py-1 text-sm font-extrabold text-brand-dark">−{discount}%</span>}
         </>
       )}
     </p>
@@ -114,9 +114,9 @@ export function Notice({ tone = "green", icon, title, children }: { tone?: Tone;
 
 export function EmptyState({ icon, title, children }: { icon: IconName; title: string; children?: ReactNode }) {
   return (
-    <div className="card flex flex-col items-center gap-4 py-14 text-center">
-      <span className="grid size-20 place-items-center rounded-full bg-brand-soft text-brand"><Icon name={icon} className="size-9" /></span>
-      <h2 className="text-xl">{title}</h2>
+    <div className="card flex flex-col items-center gap-4 py-16 text-center">
+      <span className="grid size-24 rotate-[-8deg] place-items-center rounded-[1.75rem] bg-lime text-brand-dark shadow-lift"><Icon name={icon} className="size-10" /></span>
+      <h2 className="text-3xl">{title}</h2>
       {children}
     </div>
   );
@@ -132,7 +132,7 @@ export function PageTitle({ title, subtitle, back, children }: { title: string; 
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="wrap-anywhere">{title}</h1>
+          <h1 className="text-4xl wrap-anywhere sm:text-5xl">{title}</h1>
           {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
         </div>
         {children}

@@ -24,6 +24,7 @@ const PATHS = {
   repeat: "M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
   grid: "M4 4h7v7H4V4ZM13 4h7v7h-7V4ZM4 13h7v7H4v-7ZM13 13h7v7h-7v-7Z",
+  spark: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -48,12 +49,27 @@ export function Icon({ name, className = "size-5" }: { name: IconName; className
 
 export function Logo({ name, light = false }: { name: string; light?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${light ? "bg-white text-brand" : "bg-brand text-white"}`}>
+    <span className="flex min-w-0 items-center gap-2.5">
+      <span className={`grid size-10 shrink-0 rotate-[-8deg] place-items-center rounded-2xl shadow-soft ${light ? "bg-lime text-brand-dark" : "bg-brand-dark text-lime"}`}>
         <Icon name="leaf" className="size-5" />
       </span>
-      <span className={`truncate text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>{name}</span>
+      <span className={`truncate font-display text-xl font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>{name}</span>
     </span>
+  );
+}
+
+/**
+ * Soft glowing colours that drift slowly behind a dark panel. Purely
+ * decorative, and still for anyone who has reduced motion turned on.
+ */
+export function Aurora({ className = "" }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+      <div className="absolute -top-1/3 -left-1/4 size-[70%] animate-float rounded-full bg-brand opacity-60 blur-3xl" />
+      <div className="absolute -right-1/4 -bottom-1/3 size-[65%] animate-float rounded-full bg-lime opacity-35 blur-3xl [animation-delay:-5s]" />
+      <div className="absolute top-1/4 right-1/4 size-[40%] animate-float rounded-full bg-accent opacity-25 blur-3xl [animation-delay:-9s]" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+    </div>
   );
 }
 

@@ -38,10 +38,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <div className="space-y-5">
           <div className="space-y-2">
             <Badge>{product.category}</Badge>
-            <h1 className="text-balance wrap-anywhere">{product.name}</h1>
+            <h1 className="text-4xl leading-tight text-balance wrap-anywhere sm:text-5xl">{product.name}</h1>
             <p className="text-sm text-muted wrap-anywhere">By {product.manufacturer}</p>
           </div>
-          <div className="card space-y-5">
+          <div className="card space-y-5 rounded-[2rem]">
             <div>
               <Price {...product} large />
               <p className="mt-1 text-xs text-muted">Inclusive of all taxes</p>

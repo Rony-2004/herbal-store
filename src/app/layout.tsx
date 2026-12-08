@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/bricolage-grotesque";
 import { isClerkConfigured } from "@/modules/auth";
 import "./globals.css";
 
@@ -10,15 +11,15 @@ export const metadata: Metadata = {
   description: "Herbal products delivered to your door.",
 };
 
-export const viewport: Viewport = { themeColor: "#0c7f3a" };
+export const viewport: Viewport = { themeColor: "#062e1d" };
 
 /** Clerk's sign-in boxes in the store's own colours and font. */
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#0c7f3a",
-    colorText: "#121b16",
+    colorPrimary: "#062e1d",
+    colorText: "#0b1a12",
     fontFamily: '"Plus Jakarta Sans Variable", system-ui, sans-serif',
-    borderRadius: "0.75rem",
+    borderRadius: "1rem",
   },
 };
 

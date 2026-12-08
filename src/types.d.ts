@@ -1,2 +1,3 @@
-// The font package is plain CSS and does not include TypeScript types.
+// The font packages are plain CSS and do not include TypeScript types.
 declare module "@fontsource-variable/plus-jakarta-sans";
+declare module "@fontsource-variable/bricolage-grotesque";
