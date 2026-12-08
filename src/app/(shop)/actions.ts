@@ -1,11 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireCustomer, updateName } from "@/modules/auth";
 import { addToCart, removeFromCart, setCartQuantity } from "@/modules/cart";
 import { getOrderLinesForReorder, placeOrder, submitUpiPayment } from "@/modules/orders";
 import { attempt, formFields, formFiles, type FormState } from "@/shared/action";
+import { CACHE_TAGS } from "@/shared/cache-tags";
 import { AppError } from "@/shared/errors";
 import { isUuid } from "@/shared/format";
 
@@ -48,6 +49,7 @@ export async function placeOrderAction(_state: FormState, form: FormData): Promi
   const user = await requireCustomer();
   return attempt(async () => {
     const orderId = await placeOrder(user.id, formFields(form));
+    updateTag(CACHE_TAGS.catalog);
     revalidatePath("/", "layout");
     redirect(`/orders/${orderId}`);
   });

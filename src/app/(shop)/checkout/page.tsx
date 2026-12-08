@@ -4,14 +4,14 @@ import { Icon } from "@/components/icons";
 import { Field, PageTitle, StoredImage, TextArea } from "@/components/ui";
 import { requireCustomer } from "@/modules/auth";
 import { getCart } from "@/modules/cart";
-import { getSettings } from "@/modules/settings";
+import { getSettingsCached } from "@/modules/settings";
 import { formatPaise } from "@/shared/format";
 import { INDIAN_STATES } from "@/shared/states";
 import { placeOrderAction } from "../actions";
 
 export default async function CheckoutPage() {
   const user = await requireCustomer("/checkout");
-  const [cart, settings] = await Promise.all([getCart(user.id), getSettings()]);
+  const [cart, settings] = await Promise.all([getCart(user.id), getSettingsCached()]);
   if (!cart.canCheckout) redirect("/cart");
   const upiReady = settings.qrImageId !== null;
 

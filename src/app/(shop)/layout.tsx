@@ -4,19 +4,19 @@ import { BottomNav, HeaderSearch } from "@/components/client-ui";
 import { Aurora, Icon, Logo } from "@/components/icons";
 import { getCurrentUser } from "@/modules/auth";
 import { countCartItems } from "@/modules/cart";
-import { getSettings } from "@/modules/settings";
+import { getSettingsCached } from "@/modules/settings";
 
 // Every page depends on the signed-in user and live stock.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  return { title: (await getSettings()).shopName };
+  return { title: (await getSettingsCached()).shopName };
 }
 
 const navItem = "flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors hover:bg-brand-soft hover:text-brand-dark";
 
 export default async function ShopLayout({ children }: { children: ReactNode }) {
-  const [user, settings] = await Promise.all([getCurrentUser(), getSettings()]);
+  const [user, settings] = await Promise.all([getCurrentUser(), getSettingsCached()]);
   const isCustomer = user?.role === "customer";
   const cartCount = isCustomer ? await countCartItems(user.id) : 0;
   const accountHref = user?.role === "admin" ? "/admin" : user ? "/account" : "/login";

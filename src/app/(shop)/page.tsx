@@ -3,8 +3,8 @@ import { Aurora, Icon, type IconName } from "@/components/icons";
 import { ProductCard, type Shopper } from "@/components/product-card";
 import { EmptyState, Pager, StoredImage } from "@/components/ui";
 import { getCurrentUser } from "@/modules/auth";
-import { listCategories, listProducts } from "@/modules/catalog";
-import { getSettings } from "@/modules/settings";
+import { listCategoriesCached, listProductsCached } from "@/modules/catalog";
+import { getSettingsCached } from "@/modules/settings";
 import { formatPaise } from "@/shared/format";
 import { pageNumber, single, type SearchParams } from "@/shared/request";
 
@@ -218,9 +218,9 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const category = single(params.category);
   const page = pageNumber(params.page);
   const [{ items, hasMore }, categories, settings, user] = await Promise.all([
-    listProducts({ search, category, page }),
-    listCategories(),
-    getSettings(),
+    listProductsCached({ search, category, page }),
+    listCategoriesCached(),
+    getSettingsCached(),
     getCurrentUser(),
   ]);
   const isFiltered = Boolean(search || category);

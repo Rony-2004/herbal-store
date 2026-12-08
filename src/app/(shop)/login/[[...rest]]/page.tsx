@@ -2,7 +2,7 @@ import { SignIn } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { AuthPanel, ClerkNotSetUp } from "@/components/auth-panel";
 import { getCurrentUser, isClerkConfigured, safeNextPath } from "@/modules/auth";
-import { getSettings } from "@/modules/settings";
+import { getSettingsCached } from "@/modules/settings";
 import { single, type SearchParams } from "@/shared/request";
 
 /** Customer login: Google or a 6-digit code by email, handled by Clerk. */
@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const user = await getCurrentUser();
   if (user?.role === "customer") redirect(next);
   if (user?.role === "admin") redirect("/admin");
-  const { shopName } = await getSettings();
+  const { shopName } = await getSettingsCached();
 
   return (
     <AuthPanel shopName={shopName}>

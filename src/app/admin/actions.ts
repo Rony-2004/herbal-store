@@ -1,12 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { completeAdminSetup, requireAdmin, signIn, signOut, verifyAdminLogin } from "@/modules/auth";
 import { createProduct, deleteProduct, updateProduct } from "@/modules/catalog";
 import { acceptOrder, deliverOrder, markRefunded, rejectOrder, shipOrder } from "@/modules/orders";
 import { updateSettings } from "@/modules/settings";
 import { attempt, formFields, formFiles, type FormState } from "@/shared/action";
+import { CACHE_TAGS } from "@/shared/cache-tags";
 
 export async function adminLoginAction(_state: FormState, form: FormData): Promise<FormState> {
   return attempt(async () => {
@@ -32,6 +33,7 @@ export async function createProductAction(_state: FormState, form: FormData): Pr
   const admin = await requireAdmin();
   return attempt(async () => {
     await createProduct(formFields(form), formFiles(form, "images"), admin.id);
+    updateTag(CACHE_TAGS.catalog);
     revalidatePath("/", "layout");
     redirect("/admin/products");
   });
@@ -46,6 +48,7 @@ export async function updateProductAction(id: string, _state: FormState, form: F
       originalStock: form.get("originalStock"),
     };
     await updateProduct(id, formFields(form), changes, admin.id);
+    updateTag(CACHE_TAGS.catalog);
     revalidatePath("/", "layout");
     redirect("/admin/products");
   });
@@ -55,6 +58,7 @@ export async function deleteProductAction(id: string): Promise<FormState> {
   await requireAdmin();
   return attempt(async () => {
     await deleteProduct(id);
+    updateTag(CACHE_TAGS.catalog);
     revalidatePath("/", "layout");
     redirect("/admin/products");
   });
@@ -64,6 +68,7 @@ export async function updateSettingsAction(_state: FormState, form: FormData): P
   const admin = await requireAdmin();
   return attempt(async () => {
     await updateSettings(formFields(form), formFiles(form, "qr")[0], admin.id);
+    updateTag(CACHE_TAGS.settings);
     revalidatePath("/", "layout");
     return { success: "Settings saved." };
   });
@@ -73,6 +78,7 @@ async function runOrderStep(work: () => Promise<void>): Promise<FormState> {
   await requireAdmin();
   return attempt(async () => {
     await work();
+    updateTag(CACHE_TAGS.catalog);
     revalidatePath("/", "layout");
   });
 }

@@ -132,7 +132,7 @@ export function PageTitle({ title, subtitle, back, children }: { title: string; 
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-4xl wrap-anywhere sm:text-5xl">{title}</h1>
+          {title && <h1 className="text-4xl wrap-anywhere sm:text-5xl">{title}</h1>}
           {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
         </div>
         {children}

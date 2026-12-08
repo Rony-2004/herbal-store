@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/action-form";
 import { Icon, Logo } from "@/components/icons";
 import { Field, Notice } from "@/components/ui";
 import { isSetupTokenValid } from "@/modules/auth";
-import { getSettings } from "@/modules/settings";
+import { getSettingsCached } from "@/modules/settings";
 import { single, type SearchParams } from "@/shared/request";
 import { completeSetupAction } from "../actions";
 
@@ -14,7 +14,7 @@ export default async function AdminSetupPage({ searchParams }: { searchParams: S
   const token = single((await searchParams).token) ?? "";
   const [isValid, { shopName }] = await Promise.all([
     token.length >= 20 && token.length <= 100 ? isSetupTokenValid(token) : false,
-    getSettings(),
+    getSettingsCached(),
   ]);
 
   return (

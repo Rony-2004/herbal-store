@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/action-form";
 import { Icon, Logo } from "@/components/icons";
 import { Field } from "@/components/ui";
 import { getCurrentUser } from "@/modules/auth";
-import { getSettings } from "@/modules/settings";
+import { getSettingsCached } from "@/modules/settings";
 import { adminLoginAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export const metadata = { title: "Admin login", robots: { index: false } };
 
 export default async function AdminLoginPage() {
   if ((await getCurrentUser())?.role === "admin") redirect("/admin");
-  const { shopName } = await getSettings();
+  const { shopName } = await getSettingsCached();
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">

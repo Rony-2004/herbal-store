@@ -7,7 +7,7 @@ import { Field, Notice, OrderBadge, PageTitle, StoredImage } from "@/components/
 import { requireCustomer } from "@/modules/auth";
 import { PAST_STATUSES, getCustomerOrder } from "@/modules/orders";
 import { whatsappLink } from "@/modules/payments";
-import { getSettings } from "@/modules/settings";
+import { getSettingsCached } from "@/modules/settings";
 import { formatDateTime, formatPaise, isUuid } from "@/shared/format";
 import { buyAgainAction, submitPaymentAction } from "../../actions";
 
@@ -17,7 +17,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const found = isUuid(id) ? await getCustomerOrder(user.id, id) : null;
   if (!found) notFound();
   const { order, items, payment } = found;
-  const settings = await getSettings();
+  const settings = await getSettingsCached();
 
   const isPast = PAST_STATUSES.includes(order.status);
   const needsPayment = order.paymentMethod === "upi" && order.status === "placed";

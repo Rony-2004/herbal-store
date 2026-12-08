@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AdminNavLink } from "@/components/client-ui";
 import { Icon, Logo } from "@/components/icons";
 import { requireAdmin } from "@/modules/auth";
-import { getSettings } from "@/modules/settings";
+import { getSettingsCached } from "@/modules/settings";
 import { adminLogoutAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ const footerItem =
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const admin = await requireAdmin();
-  const settings = await getSettings();
+  const settings = await getSettingsCached();
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">

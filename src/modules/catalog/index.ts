@@ -13,3 +13,4 @@ export {
   updateProduct,
 } from "./service";
 export type { Product, StockLine } from "./service";
+export { getProductCached, listCategoriesCached, listProductsCached } from "./cached";

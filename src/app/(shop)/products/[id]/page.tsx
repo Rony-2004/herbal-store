@@ -6,16 +6,16 @@ import { Icon } from "@/components/icons";
 import { Badge, Notice, PageTitle, Price } from "@/components/ui";
 import { getCurrentUser } from "@/modules/auth";
 import { MAX_QUANTITY } from "@/modules/cart";
-import { getProduct } from "@/modules/catalog";
-import { getSettings } from "@/modules/settings";
+import { getProductCached } from "@/modules/catalog";
+import { getSettingsCached } from "@/modules/settings";
 import { formatDay, isUuid } from "@/shared/format";
 import { addToCartAction } from "../../actions";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = isUuid(id) ? await getProduct(id) : null;
+  const product = isUuid(id) ? await getProductCached(id) : null;
   if (!product) notFound();
-  const [user, settings] = await Promise.all([getCurrentUser(), getSettings()]);
+  const [user, settings] = await Promise.all([getCurrentUser(), getSettingsCached()]);
 
   const sections = [
     ["About this product", product.description],
